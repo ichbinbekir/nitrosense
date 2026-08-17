@@ -1,0 +1,14 @@
+[Unit]
+Description=Acer Nitro 16 (AN16-51) NitroSense & RGB Hardware Service
+After=multi-user.target systemd-modules-load.service
+Wants=systemd-modules-load.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /home/bekir/Desktop/reverse_engineer/gui/app.py
+Restart=always
+RestartSec=3
+User=root
+
+[Install]
+WantedBy=multi-user.target

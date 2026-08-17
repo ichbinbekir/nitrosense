@@ -1,0 +1,229 @@
+#!/usr/bin/env bash
+# Acer Nitro 16 (AN16-51) NitroSense & Fan & 4-Zone RGB Control CLI Tool
+
+set -euo pipefail
+
+SYSFS_DIR="/sys/devices/platform/acer_nitro16_wmi"
+
+function usage() {
+    echo "=========================================================="
+    echo "  Acer Nitro 16 (AN16-51) NitroSense & RGB Yönetim Aracı"
+    echo "=========================================================="
+    echo "Kullanım:"
+    echo "  nitrosense [KOMUT] [PARAMETRELER]"
+    echo ""
+    echo "Güç & Fan Kontrolü:"
+    echo "  status                - Fan hızları, sıcaklıklar, profil ve RGB durumunu gösterir"
+    echo "  quiet                 - Sessiz / Eco moduna geçer"
+    echo "  balanced              - Dengeli / Standart moda geçer"
+    echo "  performance           - Performans moduna geçer"
+    echo "  turbo                 - Turbo / Maksimum fan moduna geçer"
+    echo "  watch                 - Fan ve sıcaklıkları canlı izler"
+    echo "  ui                    - Görsel NitroSense Web/Masaüstü Arayüzünü başlatır"
+    echo ""
+    echo "Klavye RGB Kontrolü (4-Bölge):"
+    echo "  rgb <renk>            - Tüm klavye rengini ayarlar (Örn: red, blue, cyan, #FF00FF)"
+    echo "  rgb zone <1-4> <renk> - Belirli bir bölgenin rengini ayarlar (1:Sol, 2:OrtaSol, 3:OrtaSağ, 4:Numpad)"
+    echo "  rgb rainbow           - 4 bölgeye gökkuşağı renkleri atar (Kırmızı, Yeşil, Mavi, Mor)"
+    echo "  rgb cyber             - Cyberpunk teması atar (Neon Pembe, Turkuaz, Mor, Sarı)"
+    echo "  rgb mode <efekt>      - Efekt seçer: static, breathing, wave, zoom, neon"
+    echo "  rgb brightness <0-100>- Parlaklık seviyesini ayarlar"
+    echo "  rgb speed <1-5>       - Efekt hızını ayarlar"
+    echo "=========================================================="
+    exit 1
+}
+
+function check_driver() {
+    if [[ ! -d "$SYSFS_DIR" ]]; then
+        echo "HATA: acer_nitro16_wmi sürücüsü yüklü değil veya aktif değil!" >&2
+        echo "Lütfen 'sudo modprobe acer_nitro16_wmi' çalıştırın." >&2
+        exit 1
+    fi
+}
+
+function sysfs_write() {
+    local node="$1"
+    local val="$2"
+    if [[ "$EUID" -ne 0 ]]; then
+        sudo bash -c "echo '$val' > '$SYSFS_DIR/$node'"
+    else
+        echo "$val" > "$SYSFS_DIR/$node"
+    fi
+}
+
+function show_status() {
+    check_driver
+    local cpu_fan=$(cat "$SYSFS_DIR/cpu_fan_rpm" 2>/dev/null || echo "N/A")
+    local gpu_fan=$(cat "$SYSFS_DIR/gpu_fan_rpm" 2>/dev/null || echo "N/A")
+    local cpu_temp=$(cat "$SYSFS_DIR/cpu_temp" 2>/dev/null || echo "N/A")
+    local gpu_temp=$(cat "$SYSFS_DIR/gpu_temp" 2>/dev/null || echo "N/A")
+    local mode=$(cat "$SYSFS_DIR/gaming_mode" 2>/dev/null || echo "N/A")
+    local turbo=$(cat "$SYSFS_DIR/turbo_mode" 2>/dev/null || echo "0")
+    
+    local rgb_m=$(cat "$SYSFS_DIR/rgb_mode" 2>/dev/null || echo "N/A")
+    local rgb_b=$(cat "$SYSFS_DIR/rgb_brightness" 2>/dev/null || echo "N/A")
+    local z1=$(cat "$SYSFS_DIR/rgb_zone1" 2>/dev/null || echo "N/A")
+    local z2=$(cat "$SYSFS_DIR/rgb_zone2" 2>/dev/null || echo "N/A")
+    local z3=$(cat "$SYSFS_DIR/rgb_zone3" 2>/dev/null || echo "N/A")
+    local z4=$(cat "$SYSFS_DIR/rgb_zone4" 2>/dev/null || echo "N/A")
+
+    echo "=========================================================="
+    echo "       Acer Nitro 16 (AN16-51) Sistem & RGB Durumu"
+    echo "=========================================================="
+    echo " [GÜÇ VE FAN]"
+    echo " Güç Profili     : ${mode^^} $([[ "$turbo" == "1" ]] && echo "[TURBO AKTİF]" || echo "")"
+    echo " CPU Sıcaklığı   : ${cpu_temp} °C"
+    echo " GPU Sıcaklığı   : ${gpu_temp} °C"
+    echo " CPU Fan Hızı    : ${cpu_fan} RPM"
+    echo " GPU Fan Hızı    : ${gpu_fan} RPM"
+    echo ""
+    echo " [KLAVYE RGB AYDINLATMA]"
+    echo " RGB Efekt Modu  : ${rgb_m^^}"
+    echo " Parlaklık       : %${rgb_b}"
+    echo " Bölge 1 (Sol)   : #${z1}"
+    echo " Bölge 2 (Orta-S): #${z2}"
+    echo " Bölge 3 (Orta-S): #${z3}"
+    echo " Bölge 4 (Numpad): #${z4}"
+    echo "=========================================================="
+}
+
+function set_profile() {
+    local target="$1"
+    check_driver
+    sysfs_write "gaming_mode" "$target"
+    echo "Güç profili '$target' olarak ayarlandı."
+    sleep 0.3
+    show_status
+}
+
+function set_rgb_color() {
+    local color="$1"
+    check_driver
+    sysfs_write "rgb_all" "$color"
+    echo "Tüm klavye rengi '$color' olarak ayarlandı."
+}
+
+function set_rgb_zone() {
+    local zone="$1"
+    local color="$2"
+    check_driver
+    if [[ "$zone" -lt 1 || "$zone" -gt 4 ]]; then
+        echo "HATA: Bölge numarası 1, 2, 3 veya 4 olmalıdır." >&2
+        exit 1
+    fi
+    sysfs_write "rgb_zone$zone" "$color"
+    echo "Bölge $zone rengi '$color' olarak ayarlandı."
+}
+
+function watch_sensors() {
+    check_driver
+    while true; do
+        clear
+        show_status
+        sleep 1
+    done
+}
+
+function start_ui() {
+    exec /usr/local/bin/nitrosense-gui
+}
+
+if [[ $# -eq 0 ]]; then
+    show_status
+    exit 0
+fi
+
+case "$1" in
+    status)
+        show_status
+        ;;
+    quiet|silent|eco)
+        set_profile "quiet"
+        ;;
+    balanced|normal|auto)
+        set_profile "balanced"
+        ;;
+    performance|perf)
+        set_profile "performance"
+        ;;
+    turbo|max)
+        set_profile "turbo"
+        ;;
+    watch|monitor)
+        watch_sensors
+        ;;
+    ui|gui|app)
+        start_ui
+        ;;
+    rgb)
+        if [[ $# -eq 2 ]]; then
+            case "$2" in
+                rainbow|wave)
+                    check_driver
+                    sysfs_write "rgb_mode" "wave"
+                    echo "Gökkuşağı Dalga (Wave) efekti başlatıldı."
+                    ;;
+                neon)
+                    check_driver
+                    sysfs_write "rgb_mode" "neon"
+                    echo "Neon renk döngüsü başlatıldı."
+                    ;;
+                breath|breathing)
+                    check_driver
+                    sysfs_write "rgb_mode" "breathing"
+                    echo "Nefes alma (Breathing) efekti başlatıldı."
+                    ;;
+                cyber)
+                    check_driver
+                    sysfs_write "rgb_mode" "static"
+                    sysfs_write "rgb_zone1" "FF0055"
+                    sysfs_write "rgb_zone2" "00FFFF"
+                    sysfs_write "rgb_zone3" "8800FF"
+                    sysfs_write "rgb_zone4" "FFE600"
+                    echo "Cyberpunk neon teması uygulandı."
+                    ;;
+                static)
+                    check_driver
+                    sysfs_write "rgb_mode" "static"
+                    echo "Statik renk modu seçildi."
+                    ;;
+                *)
+                    set_rgb_color "$2"
+                    ;;
+            esac
+        elif [[ $# -ge 3 ]]; then
+            case "$2" in
+                zone)
+                    if [[ $# -eq 4 ]]; then
+                        set_rgb_zone "$3" "$4"
+                    else
+                        echo "Kullanım: nitrosense rgb zone <1-4> <renk>"
+                    fi
+                    ;;
+                mode)
+                    check_driver
+                    sysfs_write "rgb_mode" "$3"
+                    echo "RGB modu '$3' olarak ayarlandı."
+                    ;;
+                brightness|bright)
+                    check_driver
+                    sysfs_write "rgb_brightness" "$3"
+                    echo "RGB parlaklığı '%$3' olarak ayarlandı."
+                    ;;
+                speed)
+                    check_driver
+                    sysfs_write "rgb_speed" "$3"
+                    echo "RGB hızı '$3' olarak ayarlandı."
+                    ;;
+                *)
+                    usage
+                    ;;
+            esac
+        else
+            usage
+        fi
+        ;;
+    *)
+        usage
+        ;;
+esac

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Acer NitroSense Control Center
+Comment=Acer Nitro 16 (AN16-51) Fan and 4-Zone RGB Keyboard Control
+Exec=nitrosense-gui
+Icon=preferences-desktop-keyboard
+Terminal=false
+Type=Application
+Categories=Settings;HardwareSettings;System;

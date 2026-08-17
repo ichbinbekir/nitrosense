@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Acer NitroSense GUI Web Client Launcher
+
+URL="http://127.0.0.1:8616/"
+
+# Check if NitroSense background service is running
+if ! curl -s --max-time 1 "$URL" >/dev/null 2>&1; then
+    # Try starting service if not active
+    if command -v systemctl &>/dev/null; then
+        systemctl start nitrosense.service 2>/dev/null || sudo systemctl start nitrosense.service 2>/dev/null || true
+        sleep 0.8
+    fi
+fi
+
+# Open in default browser or desktop handler
+if command -v xdg-open &>/dev/null; then
+    exec xdg-open "$URL"
+elif command -v python3 &>/dev/null; then
+    exec python3 -m webbrowser "$URL"
+else
+    echo "Lütfen tarayıcınızda açın: $URL"
+fi

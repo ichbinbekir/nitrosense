@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acer NitroSense Linux Control Center</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-glow"></div>
+    <div class="cyber-grid"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-logo">
+                    <span class="nitro-n">N</span>
+                </div>
+                <div class="brand-text">
+                    <h1>NITRO<span>SENSE</span></h1>
+                    <span class="model-badge">AN16-51 LINUX</span>
+                </div>
+            </div>
+            <div class="header-status">
+                <div class="status-indicator live">
+                    <span class="pulse-dot"></span>
+                    <span id="connection-status">SİSTEM ÇEVRİMİÇİ</span>
+                </div>
+                <div class="current-mode-tag" id="current-mode-tag">BALANCED</div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Grid -->
+        <main class="dashboard-grid">
+            
+            <!-- Section 1: Fan & Temperature Gauges -->
+            <section class="card glass sensors-card">
+                <div class="card-header">
+                    <h2><span class="icon">⚡</span> CANLI TELEMETRİ VE FANLAR</h2>
+                    <span class="refresh-rate">1000ms</span>
+                </div>
+                <div class="gauges-container">
+                    <!-- CPU Gauge -->
+                    <div class="gauge-box">
+                        <div class="gauge-wrapper">
+                            <svg class="gauge-svg" viewBox="0 0 160 160">
+                                <circle class="gauge-bg" cx="80" cy="80" r="65"></circle>
+                                <circle class="gauge-bar cpu-bar" id="cpu-fan-circle" cx="80" cy="80" r="65"></circle>
+                            </svg>
+                            <div class="gauge-center">
+                                <span class="gauge-rpm" id="cpu-fan-val">----</span>
+                                <span class="gauge-unit">RPM</span>
+                            </div>
+                        </div>
+                        <div class="gauge-info">
+                            <span class="device-label">CPU FAN</span>
+                            <div class="temp-badge cpu-temp">
+                                <span class="temp-icon">🔥</span>
+                                <span id="cpu-temp-val">--</span>°C
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GPU Gauge -->
+                    <div class="gauge-box">
+                        <div class="gauge-wrapper">
+                            <svg class="gauge-svg" viewBox="0 0 160 160">
+                                <circle class="gauge-bg" cx="80" cy="80" r="65"></circle>
+                                <circle class="gauge-bar gpu-bar" id="gpu-fan-circle" cx="80" cy="80" r="65"></circle>
+                            </svg>
+                            <div class="gauge-center">
+                                <span class="gauge-rpm" id="gpu-fan-val">----</span>
+                                <span class="gauge-unit">RPM</span>
+                            </div>
+                        </div>
+                        <div class="gauge-info">
+                            <span class="device-label">GPU FAN</span>
+                            <div class="temp-badge gpu-temp">
+                                <span class="temp-icon">🎮</span>
+                                <span id="gpu-temp-val">--</span>°C
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: Power & Performance Profiles -->
+            <section class="card glass power-card">
+                <div class="card-header">
+                    <h2><span class="icon">🚀</span> GÜÇ & PERFORMANS MODLARI</h2>
+                </div>
+                <div class="modes-grid">
+                    <button class="mode-btn" data-mode="quiet" id="btn-quiet">
+                        <div class="mode-icon">🍃</div>
+                        <div class="mode-details">
+                            <span class="mode-title">QUIET</span>
+                            <span class="mode-desc">Sessiz & Düşük Güç</span>
+                        </div>
+                    </button>
+                    <button class="mode-btn active" data-mode="balanced" id="btn-balanced">
+                        <div class="mode-icon">⚖️</div>
+                        <div class="mode-details">
+                            <span class="mode-title">BALANCED</span>
+                            <span class="mode-desc">Dinamik & Standart</span>
+                        </div>
+                    </button>
+                    <button class="mode-btn" data-mode="performance" id="btn-performance">
+                        <div class="mode-icon">⚡</div>
+                        <div class="mode-details">
+                            <span class="mode-title">PERFORMANCE</span>
+                            <span class="mode-desc">Yüksek Hız & Güç</span>
+                        </div>
+                    </button>
+                    <button class="mode-btn turbo-btn" data-mode="turbo" id="btn-turbo">
+                        <div class="mode-icon">🔥</div>
+                        <div class="mode-details">
+                            <span class="mode-title">TURBO</span>
+                            <span class="mode-desc">Maksimum Fan & Güç</span>
+                        </div>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Section 3: 4-Zone RGB Keyboard Studio -->
+            <section class="card glass rgb-card full-width">
+                <div class="card-header">
+                    <h2><span class="icon">🎨</span> 4-BÖLGE KLAVYE RGB STÜDYOSU</h2>
+                    <div class="effect-selector-wrap">
+                        <label for="rgb-mode-select">Aydınlatma Efekti:</label>
+                        <select id="rgb-mode-select" class="cyber-select">
+                            <option value="static">Static (Sabit Renkler)</option>
+                            <option value="wave">Wave (Gökkuşağı Dalga)</option>
+                            <option value="neon">Neon (Renk Döngüsü)</option>
+                            <option value="breathing">Breathing (Nefes Alma)</option>
+                            <option value="shifting">Shifting (Renk Kayması)</option>
+                            <option value="zoom">Zoom (Genişleyen Halka)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Keyboard Visualizer -->
+                <div class="keyboard-visualizer">
+                    <div class="keyboard-frame">
+                        <div class="kb-zone active" id="kb-zone-1" data-zone="1">
+                            <div class="zone-glow"></div>
+                            <span class="zone-name">BÖLGE 1</span>
+                            <span class="zone-keys">WASD / SOL</span>
+                            <div class="zone-color-preview" id="preview-z1"></div>
+                        </div>
+                        <div class="kb-zone" id="kb-zone-2" data-zone="2">
+                            <div class="zone-glow"></div>
+                            <span class="zone-name">BÖLGE 2</span>
+                            <span class="zone-keys">ORTA SOL</span>
+                            <div class="zone-color-preview" id="preview-z2"></div>
+                        </div>
+                        <div class="kb-zone" id="kb-zone-3" data-zone="3">
+                            <div class="zone-glow"></div>
+                            <span class="zone-name">BÖLGE 3</span>
+                            <span class="zone-keys">ORTA SAĞ</span>
+                            <div class="zone-color-preview" id="preview-z3"></div>
+                        </div>
+                        <div class="kb-zone" id="kb-zone-4" data-zone="4">
+                            <div class="zone-glow"></div>
+                            <span class="zone-name">BÖLGE 4</span>
+                            <span class="zone-keys">NUMPAD / SAĞ</span>
+                            <div class="zone-color-preview" id="preview-z4"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RGB Controls & Color Pickers -->
+                <div class="rgb-controls-grid">
+                    <!-- Zone Color Chooser -->
+                    <div class="rgb-control-box">
+                        <h3>SEÇİLİ BÖLGE RENGİ (<span id="active-zone-text">BÖLGE 1</span>)</h3>
+                        <div class="color-picker-row">
+                            <input type="color" id="zone-color-picker" value="#FF0000" class="custom-color-input">
+                            <input type="text" id="zone-hex-input" value="#FF0000" class="cyber-input hex-input" maxlength="7">
+                            <button id="apply-all-btn" class="cyber-btn secondary">TÜM BÖLGELERE UYGULA</button>
+                        </div>
+
+                        <!-- Quick Presets -->
+                        <div class="presets-row">
+                            <span class="preset-label">Hızlı Renkler:</span>
+                            <div class="palette">
+                                <button class="color-swatch" style="background:#ff0000" data-color="#FF0000" title="Kırmızı"></button>
+                                <button class="color-swatch" style="background:#00ffff" data-color="#00FFFF" title="Turkuaz"></button>
+                                <button class="color-swatch" style="background:#8a2be2" data-color="#8A2BE2" title="Neon Mor"></button>
+                                <button class="color-swatch" style="background:#00ff66" data-color="#00FF66" title="Matrix Yeşil"></button>
+                                <button class="color-swatch" style="background:#ff007f" data-color="#FF007F" title="Cyber Pembe"></button>
+                                <button class="color-swatch" style="background:#ffb700" data-color="#FFB700" title="Amber"></button>
+                                <button class="color-swatch" style="background:#ffffff" data-color="#FFFFFF" title="Beyaz"></button>
+                                <button class="color-swatch" style="background:#000000; border:1px solid #444" data-color="#000000" title="Kapat (Siyah)"></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Themes & Sliders -->
+                    <div class="rgb-control-box">
+                        <h3>HAZIR TEMALAR & AYARLAR</h3>
+                        <div class="theme-buttons">
+                            <button class="theme-btn" id="theme-rainbow">🌈 RAINBOW</button>
+                            <button class="theme-btn" id="theme-cyber">👾 CYBERPUNK</button>
+                            <button class="theme-btn" id="theme-lava">🌋 LAVA RED</button>
+                            <button class="theme-btn" id="theme-ocean">🌊 OCEAN BLUE</button>
+                        </div>
+
+                        <div class="sliders-wrap">
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <span>Parlaklık:</span>
+                                    <span id="brightness-val">%100</span>
+                                </div>
+                                <input type="range" id="brightness-slider" min="0" max="100" value="100" class="cyber-slider">
+                            </div>
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <span>Efekt Hızı:</span>
+                                    <span id="speed-val">Kademe 3</span>
+                                </div>
+                                <input type="range" id="speed-slider" min="1" max="5" value="3" class="cyber-slider">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Acer Nitro 16 (AN16-51) WMI Kernel Driver & NitroSense Suite • Linux Zen Kernel Platform Profile</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Build artifacts
+*.o
+*.ko
+*.ko.zst
+*.mod
+*.mod.c
+*.mod.o
+*.symvers
+*.order
+.tmp_versions/
+.*.cmd
+.cache/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local runtime files
+scratch/
+acpi_tables/

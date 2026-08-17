@@ -21,6 +21,7 @@ echo "Acer Nitro 16 modülü ve NitroSense kaldırılıyor..."
 # Stop and remove service
 systemctl disable --now nitrosense.service 2>/dev/null || true
 rm -f /etc/systemd/system/nitrosense.service
+rm -f /etc/systemd/system/*.target.wants/nitrosense.service 2>/dev/null || true
 systemctl daemon-reload
 
 modprobe -r acer_nitro16_wmi 2>/dev/null || true

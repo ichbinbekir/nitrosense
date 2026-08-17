@@ -81,7 +81,8 @@ chmod 644 /usr/share/applications/nitrosense.desktop
 cat << 'EOF' > /etc/systemd/system/nitrosense.service
 [Unit]
 Description=Acer Nitro 16 (AN16-51) NitroSense & RGB Hardware Service
-After=multi-user.target systemd-modules-load.service
+After=systemd-modules-load.service local-fs.target
+Before=display-manager.service sddm.service gdm.service lightdm.service
 Wants=systemd-modules-load.service
 
 [Service]
@@ -92,7 +93,7 @@ RestartSec=3
 User=root
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=multi-user.target basic.target
 EOF
 
 echo "[5/5] NitroSense Arka Plan Servisi Başlatılıyor..."

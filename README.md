@@ -1,5 +1,7 @@
 # Acer Nitro 16 (AN16-51) Linux Sürücü ve NitroSense Kontrol Merkezi
 
+![Acer NitroSense Linux Control Center](screenshot.png)
+
 Bu proje, **Acer Nitro 16 (AN16-51)** model dizüstü bilgisayarlar için özel olarak tersine mühendislikle geliştirilmiş, hafif, kalıcı ve tam bağımsız bir Linux çekirdek modülü (DKMS) ve NitroSense kontrol servisidir.
 
 ---
